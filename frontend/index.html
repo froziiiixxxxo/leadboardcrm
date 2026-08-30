@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LeadBoard — CRM</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="app">
+        <!-- ===== АВТОРИЗАЦИЯ ===== -->
+        <div id="authContainer">
+            <!-- Форма входа -->
+            <div id="loginForm" class="auth-form">
+                <div class="auth-box">
+                    <div class="auth-logo">
+                        <span class="logo-mark">L</span>
+                        <span class="logo-text">LeadsFlow</span>
+                    </div>
+                    <h2>Добро пожаловать</h2>
+                    <p class="auth-subtitle">Войдите в свою учетную запись</p>
+                    <div class="form-group">
+                        <label>Логин</label>
+                        <input type="text" id="loginUsername" placeholder="Введите логин" />
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="loginPassword" placeholder="Введите пароль" />
+                    </div>
+                    <button class="btn btn-primary" onclick="login()">Войти</button>
+                    <p class="auth-switch">
+                        Нет аккаунта? <a href="#" onclick="showRegister()">Зарегистрироваться</a>
+                    </p>
+                    <div id="loginError" class="auth-error"></div>
+                </div>
+            </div>
+
+            <!-- Форма регистрации -->
+            <div id="registerForm" class="auth-form" style="display:none;">
+                <div class="auth-box">
+                    <div class="auth-logo">
+                        <span class="logo-mark">L</span>
+                        <span class="logo-text">LeadsFlow</span>
+                    </div>
+                    <h2>Создать аккаунт</h2>
+                    <p class="auth-subtitle">Начните работу с LeadsFlow</p>
+                    <div class="form-group">
+                        <label>Ваше имя</label>
+                        <input type="text" id="registerName" placeholder="Иван Петров" />
+                    </div>
+                    <div class="form-group">
+                        <label>Логин</label>
+                        <input type="text" id="registerUsername" placeholder="Придумайте логин" />
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="registerPassword" placeholder="Придумайте пароль" />
+                    </div>
+                    <button class="btn btn-primary" onclick="register()">Зарегистрироваться</button>
+                    <p class="auth-switch">
+                        Уже есть аккаунт? <a href="#" onclick="showLogin()">Войти</a>
+                    </p>
+                    <div id="registerError" class="auth-error"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+        <div id="crmContent" style="display:none;">
+            <!-- Шапка -->
+            <header class="header">
+                <div class="header-left">
+                    <div class="logo-small">
+                        <span class="logo-mark">LB</span>
+                        <span class="logo-text">LeadBoard</span>
+                    </div>
+                    <nav class="nav">
+                        <a href="#" class="nav-link active" data-target="add-form">Добавить лида</a>
+                        <a href="#" class="nav-link" data-target="board">Лиды</a>
+                    </nav>
+                </div>
+                <div class="header-right">
+                    <span class="user-badge" id="userBadge">
+                        <span class="user-avatar">ИП</span>
+                        <span class="user-name">Загрузка...</span>
+                    </span>
+                    <button class="btn-logout" onclick="logout()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        Выйти
+                    </button>
+                </div>
+            </header>
+
+            <!-- Статистика -->
+            <section class="stats">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <span class="stat-label">Всего лидов</span>
+                        <span class="stat-value" id="totalLeads">0</span>
+                    </div>
+                    <div class="stat-icon blue">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <span class="stat-label">В работе</span>
+                        <span class="stat-value" id="inProgressLeads">0</span>
+                    </div>
+                    <div class="stat-icon yellow">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="6" x2="12" y2="12"/>
+                            <line x1="12" y1="12" x2="16" y2="14"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <span class="stat-label">Закрыто</span>
+                        <span class="stat-value" id="closedLeads">0</span>
+                    </div>
+                    <div class="stat-icon green">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Форма добавления -->
+            <section class="add-form" id="add-form">
+                <div class="form-header">
+                    <h2 id="formTitle">Новый лид</h2>
+                    <p id="formSubtitle">Добавьте нового клиента в систему</p>
+                </div>
+                <form id="clientForm">
+                    <input type="hidden" id="editId" value="" />
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Имя клиента *</label>
+                            <input type="text" id="name" required placeholder="Иван Петров" />
+                        </div>
+                        <div class="form-group">
+                            <label>Телефон</label>
+                            <input type="text" id="phone" placeholder="+7 (999) 123-45-67" />
+                        </div>
+                        <div class="form-group">
+                            <label>Компания</label>
+                            <input type="text" id="company" placeholder="ООО Ромашка" />
+                        </div>
+                        <div class="form-group">
+                            <label>Статус</label>
+                            <select id="status">
+                                <option value="Новый">Новый</option>
+                                <option value="В работе">В работе</option>
+                                <option value="Закрыт">Закрыт</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Повторное касание</label>
+                            <input type="date" id="reminderDate" />
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Комментарий</label>
+                            <input type="text" id="comment" placeholder="Дополнительная информация..." />
+                        </div>
+                    </div>
+                    <div class="form-actions" style="display:flex; gap:12px; justify-content:flex-end;">
+                        <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">
+                            Отмена
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Добавить лид
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Доска с лидами -->
+            <section class="board" id="board">
+                <div class="column column-new" data-status="Новый">
+                    <div class="column-header">
+                        <div class="column-title">
+                            <span class="column-dot green"></span>
+                            <h2>Новые</h2>
+                        </div>
+                        <span class="count" id="count-Новый">0</span>
+                    </div>
+                    <div class="cards" id="column-Новый"></div>
+                </div>
+                <div class="column column-progress" data-status="В работе">
+                    <div class="column-header">
+                        <div class="column-title">
+                            <span class="column-dot yellow"></span>
+                            <h2>В работе</h2>
+                        </div>
+                        <span class="count" id="count-В работе">0</span>
+                    </div>
+                    <div class="cards" id="column-В работе"></div>
+                </div>
+                <div class="column column-done" data-status="Закрыт">
+                    <div class="column-header">
+                        <div class="column-title">
+                            <span class="column-dot red"></span>
+                            <h2>Закрыты</h2>
+                        </div>
+                        <span class="count" id="count-Закрыт">0</span>
+                    </div>
+                    <div class="cards" id="column-Закрыт"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <script src="script.js"></script>
+    <script>
+        // === Навигация с прокруткой ===
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const addFormSection = document.getElementById('add-form');
+            const boardSection = document.getElementById('board');
+
+            // Функция для плавной прокрутки к секции
+            function scrollToSection(sectionId) {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            }
+
+            // Обработка кликов по навигации
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = this.dataset.target;
+                    if (target) {
+                        scrollToSection(target);
+                    }
+                    // Обновляем активный класс
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Если скрипт загружен после авторизации, то добавим обработчики повторно
+            // так как script.js может перезаписывать поведение
+        });
+
+        // Дополнительная инициализация для случая, если script.js загружен позже
+        // Используем MutationObserver для отслеживания появления навигации
+        const observer = new MutationObserver(function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            if (navLinks.length > 0) {
+                navLinks.forEach(link => {
+                    // Удаляем старые обработчики, чтобы избежать дублирования
+                    link.removeEventListener('click', handleNavClick);
+                    link.addEventListener('click', handleNavClick);
+                });
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        function handleNavClick(e) {
+            e.preventDefault();
+            const target = this.dataset.target;
+            if (target) {
+                const section = document.getElementById(target);
+                if (section) {
+                    section.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            }
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+        }
+
+        // Также переопределим клик на логотип, если нужно
+        // Небольшой хак, чтобы не ломать существующий функционал
+    </script>
+</body>
+</html>
